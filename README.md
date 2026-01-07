@@ -9,6 +9,19 @@
 - ✅ **一键卸载** - `rm -rf 42plugin-local` 零残留
 - ✅ **轻量级** - 约 100MB 磁盘占用
 - ✅ **复用 Claude Code** - 使用系统已安装的 Claude Code
+- ✅ **跨平台** - 支持 macOS、Linux、Windows (WSL)
+
+## 支持平台
+
+| 平台 | 状态 | 说明 |
+|------|------|------|
+| macOS (Intel) | ✅ 完全支持 | 原生支持 |
+| macOS (Apple Silicon) | ✅ 完全支持 | 原生支持 |
+| Linux (x64) | ✅ 完全支持 | 原生支持 |
+| Linux (ARM64) | ✅ 完全支持 | 原生支持 |
+| **Windows (WSL)** | ✅ 完全支持 | 推荐方案 |
+| Windows (Git Bash) | ⚠️ 可能兼容 | 不推荐 |
+| Windows (原生) | ❌ 不支持 | 需要 WSL |
 
 ## 快速开始
 
@@ -22,6 +35,48 @@ chmod +x install.sh
 # 运行安装
 ./install.sh
 ```
+
+## Windows 用户指南
+
+### 使用 WSL（推荐）
+
+Windows 用户需要先安装 WSL (Windows Subsystem for Linux)，然后在 WSL 中运行脚本。
+
+#### 1. 安装 WSL
+
+打开 PowerShell（管理员），运行：
+
+```powershell
+wsl --install
+```
+
+重启电脑后，从开始菜单打开 "Ubuntu"。
+
+#### 2. 在 WSL 中安装 42Plugin
+
+在 Ubuntu 终端中运行：
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/whotto/42plugin/main/install.sh | bash
+```
+
+#### 3. WSL 优势
+
+- ✅ 完整的 Linux 环境
+- ✅ 与 Windows 文件系统互通（`\\wsl$\Ubuntu\...`）
+- ✅ 原生 Bash 支持
+- ✅ 微软官方支持
+
+#### 4. 详细教程
+
+官方文档：https://learn.microsoft.com/zh-cn/windows/wsl/install
+
+### 自动检测
+
+脚本会自动检测操作系统：
+- ✅ macOS/Linux - 直接安装
+- ✅ WSL - 直接安装（带 WSL 特别提示）
+- ❌ Windows 原生 - 显示 WSL 安装指南并退出
 
 ## 使用方法
 

@@ -1,9 +1,10 @@
 #!/bin/bash
 # =============================================================================
-# 42Plugin 本地隔离安装包 v1.0
+# 42Plugin 本地隔离安装包 v1.1
 # =============================================================================
-# 博客配套脚本 - https://42plugin.com
-# 作者: 开发者笔记
+# 支持: macOS, Linux, Windows (WSL)
+# 仓库: https://github.com/whotto/42plugin
+# 作者: whotto
 # 更新: 2026-01-07
 # =============================================================================
 
@@ -14,7 +15,140 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
+CYAN='\033[0;36m'
 NC='\033[0m' # No Color
+
+# =============================================================================
+# 平台检测
+# =============================================================================
+
+detect_platform() {
+    local os_type=""
+    local arch=""
+
+    # 检测操作系统
+    if [[ "$OSTYPE" == "darwin"* ]]; then
+        os_type="macOS"
+    elif [[ "$OSTYPE" == "linux-gnu"* ]]; then
+        # 检查是否在 WSL 中运行
+        if grep -qEi "(Microsoft|WSL)" /proc/version &> /dev/null; then
+            os_type="WSL"
+        else
+            os_type="Linux"
+        fi
+    elif [[ "$OSTYPE" == "msys" ]] || [[ "$OSTYPE" == "cygwin" ]]; then
+        os_type="Windows-Native"
+    else
+        os_type="Unknown"
+    fi
+
+    # 检测架构
+    arch=$(uname -m)
+
+    echo "$os_type|$arch"
+}
+
+show_windows_guide() {
+    echo -e "${YELLOW}"
+    cat << 'EOF'
+╔═══════════════════════════════════════════════════════════════╗
+║           检测到 Windows 原生环境                              ║
+╚═══════════════════════════════════════════════════════════════╝
+EOF
+    echo -e "${NC}"
+
+    echo -e "${CYAN}本脚本需要 Unix-like 环境运行。${NC}"
+    echo ""
+    echo -e "${GREEN}推荐方案：使用 WSL (Windows Subsystem for Linux)${NC}"
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo "📦 WSL 安装步骤（5 分钟）："
+    echo ""
+    echo "1️⃣  打开 PowerShell (管理员)："
+    echo "   • 按 Win + X"
+    echo "   • 选择 'Windows PowerShell (管理员)'"
+    echo ""
+    echo "2️⃣  安装 WSL："
+    echo -e "   ${BLUE}wsl --install${NC}"
+    echo ""
+    echo "3️⃣  重启电脑"
+    echo ""
+    echo "4️⃣  打开 'Ubuntu' (从开始菜单)"
+    echo ""
+    echo "5️⃣  在 Ubuntu 中运行此脚本："
+    echo -e "   ${BLUE}curl -fsSL https://raw.githubusercontent.com/whotto/42plugin/main/install.sh | bash${NC}"
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo "💡 WSL 优点："
+    echo "   ✅ 完整的 Linux 环境"
+    echo "   ✅ 与 Windows 文件系统互通"
+    echo "   ✅ 原生 Bash 支持"
+    echo "   ✅ 微软官方支持"
+    echo ""
+    echo "📚 详细教程："
+    echo "   https://learn.microsoft.com/zh-cn/windows/wsl/install"
+    echo ""
+    echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+    echo ""
+    echo -e "${YELLOW}其他方案（不推荐）：${NC}"
+    echo ""
+    echo "🔸 Git Bash:"
+    echo "   可能兼容性问题，建议用 WSL"
+    echo ""
+    echo "🔸 Cygwin:"
+    echo "   配置复杂，建议用 WSL"
+    echo ""
+
+    exit 1
+}
+
+show_unsupported_warning() {
+    echo -e "${RED}"
+    cat << 'EOF'
+╔═══════════════════════════════════════════════════════════════╗
+║           不支持的操作系统                                     ║
+╚═══════════════════════════════════════════════════════════════╝
+EOF
+    echo -e "${NC}"
+
+    echo "检测到的系统: $1"
+    echo "架构: $2"
+    echo ""
+    echo "支持的平台："
+    echo "  ✅ macOS (Intel / Apple Silicon)"
+    echo "  ✅ Linux (x64 / ARM64)"
+    echo "  ✅ Windows WSL"
+    echo ""
+    echo "请在支持的平台上运行，或访问仓库查看更多信息："
+    echo "https://github.com/whotto/42plugin"
+    echo ""
+
+    exit 1
+}
+
+# 检测平台
+PLATFORM_INFO=$(detect_platform)
+OS_TYPE=$(echo "$PLATFORM_INFO" | cut -d'|' -f1)
+ARCH=$(echo "$PLATFORM_INFO" | cut -d'|' -f2)
+
+# 处理不同平台
+case "$OS_TYPE" in
+    "macOS"|"Linux"|"WSL")
+        # 支持的平台，继续安装
+        ;;
+    "Windows-Native")
+        show_windows_guide
+        ;;
+    *)
+        show_unsupported_warning "$OS_TYPE" "$ARCH"
+        ;;
+esac
+
+# =============================================================================
+# 主安装流程
+# =============================================================================
 
 INSTALL_DIR="$(pwd)/42plugin-local"
 
@@ -32,14 +166,35 @@ EOF
 echo -e "${NC}"
 
 echo ""
-echo "📂 安装位置: $INSTALL_DIR"
+echo "📊 系统信息:"
+echo "   操作系统: $OS_TYPE"
+echo "   架构: $ARCH"
+echo "   安装位置: $INSTALL_DIR"
+echo ""
 echo "⚡ 特性: 不修改系统配置 | 可随时删除 | 完全隔离"
 echo ""
+
+# WSL 特别提示
+if [ "$OS_TYPE" = "WSL" ]; then
+    echo -e "${CYAN}💡 检测到 WSL 环境${NC}"
+    echo "   提示: 安装完成后可在 Windows 和 WSL 之间共享使用"
+    echo ""
+fi
 
 # 检查依赖
 echo "🔍 检查系统环境..."
 if ! command -v curl &> /dev/null; then
     echo -e "${RED}❌ 未找到 curl，请先安装${NC}"
+    echo ""
+    case "$OS_TYPE" in
+        "macOS")
+            echo "安装命令: brew install curl"
+            ;;
+        "Linux"|"WSL")
+            echo "安装命令: sudo apt-get install curl"
+            echo "       或: sudo yum install curl"
+            ;;
+    esac
     exit 1
 fi
 echo -e "${GREEN}✅ curl 已安装${NC}"
@@ -289,8 +444,17 @@ echo ""
 echo "  4. 查看快速指南:"
 echo -e "     ${BLUE}cat QUICKSTART.md${NC}"
 echo ""
+
+# WSL 特别提示
+if [ "$OS_TYPE" = "WSL" ]; then
+    echo -e "${CYAN}💡 WSL 用户提示：${NC}"
+    echo "   • 可在 Windows 访问: \\\\wsl\$\\Ubuntu\\$(pwd)"
+    echo "   • 与 Windows 共享使用"
+    echo ""
+fi
+
 echo "💡 小技巧："
-echo "  在 ~/.zshrc 添加别名："
+echo "  在 ~/.zshrc 或 ~/.bashrc 添加别名："
 echo -e "  ${YELLOW}alias activate42=\"source $INSTALL_DIR/activate.sh\"${NC}"
 echo ""
 echo "🗑️  卸载方法："
